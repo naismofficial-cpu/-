@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Chatip Resort – จองห้องพัก</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F5EFE0; --cream-dark: #EDE3CC; --brown-light: #C9A96E;
+    --brown: #8B6340; --brown-dark: #5C3D1E; --brown-deep: #3A2210;
+    --white: #FFFDF8; --warm-gray: #D4C5A9;
+    --text-primary: #3A2210; --text-secondary: #7A5C3E; --text-muted: #A08060;
+    --shadow: 0 4px 24px rgba(90,50,20,0.12); --radius: 16px; --radius-sm: 10px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Sarabun', sans-serif; background: var(--cream); color: var(--text-primary); min-height: 100vh; max-width: 430px; margin: 0 auto; overflow-x: hidden; }
+
+  /* HEADER */
+  .header { background: var(--white); padding: 14px 20px 11px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 200; box-shadow: 0 2px 12px rgba(90,50,20,0.08); }
+  .logo-svg { width: 44px; height: 44px; border-radius: 50%; background: var(--cream-dark); display: flex; align-items: center; justify-content: center; border: 2px solid var(--brown-light); flex-shrink: 0; }
+  .header-text h1 { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--brown-dark); line-height: 1.2; }
+  .header-text p { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+  .header-right { margin-left: auto; }
+  .profile-chip { display: flex; align-items: center; gap: 6px; background: var(--cream); border-radius: 20px; padding: 4px 10px 4px 4px; border: 1px solid var(--warm-gray); }
+  .profile-chip .pname { font-size: 11px; color: var(--text-secondary); font-weight: 500; max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .profile-chip-placeholder { width: 28px; height: 28px; border-radius: 50%; background: var(--warm-gray); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+
+  /* NAV */
+  .nav-tabs { display: flex; background: var(--white); border-bottom: 1px solid var(--cream-dark); }
+  .nav-tab { flex: 1; padding: 11px 4px; text-align: center; font-size: 12px; font-weight: 500; color: var(--text-muted); border: none; background: none; cursor: pointer; transition: all .2s; position: relative; }
+  .nav-tab.active { color: var(--brown-dark); font-weight: 600; }
+  .nav-tab.active::after { content: ''; position: absolute; bottom: 0; left: 20%; right: 20%; height: 2.5px; background: var(--brown); border-radius: 2px; }
+
+  /* PAGES */
+  .page { display: none; padding: 16px; animation: fadeIn .25s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+
+  /* HERO */
+  .hero { border-radius: var(--radius); overflow: hidden; margin-bottom: 16px; height: 155px; }
+  .hero-bg { width: 100%; height: 100%; background: linear-gradient(135deg,#5C3D1E,#8B6340 50%,#C9A96E); display: flex; align-items: center; justify-content: center; }
+  .hero-content { text-align: center; color: var(--white); padding: 16px; }
+  .hero-content h2 { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; text-shadow: 0 2px 8px rgba(0,0,0,.3); }
+  .hero-content p { font-size: 12px; margin-top: 5px; opacity: .85; }
+  .hero-badge { display: inline-flex; align-items: center; background: rgba(255,255,255,.2); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,.3); border-radius: 20px; padding: 4px 12px; font-size: 11px; margin-top: 8px; }
+
+  /* SECTION LABEL */
+  .section-label { font-size: 13px; font-weight: 600; color: var(--brown-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .section-label::before { content: ''; width: 3px; height: 14px; background: var(--brown); border-radius: 2px; }
+
+  /* ROOM CARDS */
+  .rooms-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+  .room-card { background: var(--white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); border: 1px solid rgba(201,169,110,.2); cursor: pointer; transition: transform .18s; }
+  .room-card:active { transform: scale(.985); }
+  .room-card-img { height: 130px; position: relative; overflow: hidden; }
+  .room-card-img .room-emoji { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 48px; }
+  .room-badge { position: absolute; top: 8px; right: 8px; background: rgba(255,255,255,.92); border-radius: 10px; padding: 3px 8px; font-size: 10px; font-weight: 600; color: var(--brown-dark); }
+  .avail-dot { position: absolute; top: 8px; left: 8px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid white; }
+  .avail-dot.green { background: #4CAF50; } .avail-dot.red { background: #E53935; }
+  .room-card-body { padding: 12px; }
+  .room-name { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600; color: var(--brown-dark); }
+  .room-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.5; }
+  .room-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .room-price { font-size: 18px; font-weight: 700; color: var(--brown); font-family: 'Playfair Display', serif; }
+  .room-price span { font-size: 11px; font-weight: 400; color: var(--text-muted); font-family: 'Sarabun', sans-serif; }
+  .amenity-groups { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
+  .amenity-group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .amenity-group-label { font-size: 10px; color: var(--text-muted); font-weight: 600; white-space: nowrap; }
+  .amenity-tag { background: var(--cream); border-radius: 6px; padding: 2px 7px; font-size: 10px; color: var(--brown); border: 1px solid var(--warm-gray); }
+  .amenity-tag.free { background: #FFF8E1; border-color: #FFD54F; color: #7B5E00; }
+  .book-btn { background: var(--brown); color: var(--white); border: none; border-radius: 8px; padding: 7px 16px; font-size: 12px; font-weight: 600; font-family: 'Sarabun', sans-serif; cursor: pointer; }
+  .book-btn:disabled { background: var(--warm-gray); cursor: not-allowed; }
+
+  /* BOOKING FORM */
+  .booking-sheet { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; margin-bottom: 16px; }
+  .booking-sheet h3 { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--brown-dark); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .form-group { margin-bottom: 14px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 5px; display: block; }
+  .form-input { width: 100%; padding: 11px 13px; border: 1.5px solid var(--warm-gray); border-radius: var(--radius-sm); font-size: 14px; font-family: 'Sarabun', sans-serif; color: var(--text-primary); background: var(--cream); outline: none; transition: border-color .18s; }
+  .form-input:focus { border-color: var(--brown); background: var(--white); }
+
+  /* CUSTOM CALENDAR */
+  .date-display { display: flex; gap: 8px; margin-top: 6px; }
+  .date-box { flex: 1; background: var(--cream); border-radius: 8px; padding: 10px; border: 1.5px solid var(--warm-gray); text-align: center; cursor: pointer; transition: border-color .18s; user-select: none; }
+  .date-box.selected-date { border-color: var(--brown); background: #FDF5E6; }
+  .date-box .db-label { font-size: 10px; color: var(--text-muted); }
+  .date-box .db-val { font-size: 13px; font-weight: 600; color: var(--brown-dark); margin-top: 2px; }
+  .nights-badge { background: var(--brown); color: white; border-radius: 20px; padding: 4px 10px; font-size: 11px; font-weight: 600; text-align: center; align-self: center; white-space: nowrap; flex-shrink: 0; }
+
+  /* CALENDAR POPUP */
+  .cal-overlay { position: fixed; inset: 0; background: rgba(30,15,5,.5); z-index: 300; display: flex; align-items: flex-end; justify-content: center; }
+  .cal-overlay.hidden { display: none; }
+  .cal-sheet { background: var(--white); border-radius: 24px 24px 0 0; padding: 20px 16px 30px; width: 100%; max-width: 430px; animation: slideUp .28s ease; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .cal-title { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--brown-dark); font-weight: 600; }
+  .cal-nav-btn { width: 32px; height: 32px; border: 1.5px solid var(--warm-gray); border-radius: 8px; background: var(--cream); cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; color: var(--brown); }
+  .cal-close { font-size: 20px; color: var(--text-muted); cursor: pointer; background: none; border: none; padding: 4px 8px; }
+  .cal-dow { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; margin-bottom: 6px; }
+  .cal-dow span { text-align: center; font-size: 11px; color: var(--text-muted); font-weight: 600; padding: 4px 0; }
+  .cal-days { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+  .cal-day { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 13px; cursor: pointer; font-family: 'Sarabun', sans-serif; transition: background .15s; color: var(--text-primary); }
+  .cal-day:hover:not(.empty):not(.past):not(.in-range-end-disabled) { background: var(--cream-dark); }
+  .cal-day.today { font-weight: 700; color: var(--brown); }
+  .cal-day.selected { background: var(--brown) !important; color: white !important; font-weight: 700; border-radius: 8px; }
+  .cal-day.in-range { background: #F0E4D0; color: var(--brown-dark); }
+  .cal-day.past { color: var(--warm-gray); cursor: not-allowed; }
+  .cal-day.empty { cursor: default; }
+  .cal-day.booked-out { color: #E53935; text-decoration: line-through; cursor: not-allowed; font-size: 11px; }
+  .cal-hint { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 12px; }
+
+  /* ROOM SELECT */
+  .room-select-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .room-select-btn { padding: 10px 8px; border: 1.5px solid var(--warm-gray); border-radius: var(--radius-sm); background: var(--cream); cursor: pointer; transition: all .18s; text-align: center; }
+  .room-select-btn.selected { border-color: var(--brown); background: #FDF5E6; }
+  .room-select-btn.unavail { opacity: .4; cursor: not-allowed; pointer-events: none; }
+  .room-select-btn .rs-name { font-size: 12px; font-weight: 600; color: var(--brown-dark); }
+  .room-select-btn .rs-price { font-size: 11px; color: var(--text-muted); }
+  .room-select-btn .rs-dot { width: 6px; height: 6px; border-radius: 50%; margin: 0 auto 4px; }
+
+  /* EXTRA GUEST */
+  .extra-guest-box { background: #FFF8E1; border: 1.5px solid #FFD54F; border-radius: var(--radius-sm); padding: 10px 12px; margin-top: -6px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .extra-guest-box.hidden { display: none; }
+  .extra-guest-box .eg-text { font-size: 12px; color: #5D4037; line-height: 1.4; }
+  .toggle-switch { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider { position: absolute; cursor: pointer; inset: 0; background: #ccc; border-radius: 22px; transition: .3s; }
+  .toggle-slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px; background: white; border-radius: 50%; transition: .3s; }
+  input:checked + .toggle-slider { background: var(--brown); }
+  input:checked + .toggle-slider:before { transform: translateX(18px); }
+
+  /* PRICE SUMMARY */
+  .price-summary { background: var(--cream); border-radius: var(--radius-sm); padding: 12px; margin: 10px 0 6px; border: 1px solid var(--warm-gray); }
+  .price-row { display: flex; justify-content: space-between; font-size: 12.5px; padding: 3px 0; color: var(--text-secondary); }
+  .price-row.deposit { color: #C62828; }
+  .price-row.total { border-top: 1px dashed var(--warm-gray); margin-top: 6px; padding-top: 8px; font-size: 15px; font-weight: 700; color: var(--brown-dark); }
+
+  /* DEPOSIT NOTE */
+  .deposit-note { background: #FFF5F5; border: 1.5px solid #FFCDD2; border-radius: var(--radius-sm); padding: 9px 12px; margin-bottom: 14px; display: flex; gap: 8px; align-items: flex-start; }
+  .deposit-note p { font-size: 11.5px; color: #C62828; line-height: 1.5; }
+  .deposit-note .dn-icon { font-size: 14px; flex-shrink: 0; }
+
+  .submit-btn { width: 100%; padding: 15px; background: linear-gradient(135deg,var(--brown),var(--brown-dark)); color: var(--white); border: none; border-radius: var(--radius-sm); font-size: 15px; font-weight: 600; font-family: 'Sarabun', sans-serif; cursor: pointer; box-shadow: 0 4px 16px rgba(90,50,20,.25); }
+  .submit-btn:active { opacity: .88; }
+
+  /* MODAL OVERLAYS */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(30,15,5,.55); z-index: 400; display: flex; align-items: flex-end; justify-content: center; }
+  .modal-overlay.hidden { display: none; }
+  .modal-sheet { background: var(--white); border-radius: 24px 24px 0 0; padding: 24px 20px 32px; width: 100%; max-width: 430px; animation: slideUp .3s ease; max-height: 92vh; overflow-y: auto; }
+  .modal-icon { text-align: center; font-size: 48px; margin-bottom: 10px; }
+  .modal-sheet h3 { font-family: 'Playfair Display', serif; font-size: 19px; color: var(--brown-dark); text-align: center; margin-bottom: 4px; }
+  .modal-sheet > p { font-size: 12.5px; color: var(--text-muted); text-align: center; line-height: 1.6; margin-bottom: 14px; }
+  .modal-btn { width: 100%; padding: 13px; background: var(--brown); color: white; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; font-family: 'Sarabun', sans-serif; cursor: pointer; margin-top: 8px; }
+  .modal-btn.outline { background: none; color: var(--brown); border: 1.5px solid var(--brown); }
+
+  /* PAYMENT MODAL */
+  .bank-card { background: linear-gradient(135deg,#1a5276,#2980b9); border-radius: 14px; padding: 18px; color: white; margin-bottom: 14px; position: relative; overflow: hidden; }
+  .bank-card::after { content: ''; position: absolute; top: -20px; right: -20px; width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,.07); }
+  .bank-name { font-size: 11px; opacity: .8; margin-bottom: 4px; letter-spacing: 1px; text-transform: uppercase; }
+  .bank-logo-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .bank-logo-text { font-size: 18px; font-weight: 800; letter-spacing: 2px; }
+  .bank-account { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; letter-spacing: 4px; margin-bottom: 8px; }
+  .bank-account-name { font-size: 12px; opacity: .85; }
+  .copy-acct-btn { position: absolute; bottom: 14px; right: 14px; background: rgba(255,255,255,.2); border: 1px solid rgba(255,255,255,.35); border-radius: 8px; color: white; font-size: 11px; padding: 5px 10px; cursor: pointer; font-family: 'Sarabun', sans-serif; backdrop-filter: blur(4px); }
+
+  .pay-amount-box { background: var(--cream-dark); border-radius: 10px; padding: 12px; text-align: center; margin-bottom: 14px; border: 1px dashed var(--brown-light); }
+  .pay-amount-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+  .pay-amount-val { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--brown-dark); }
+  .pay-amount-sub { font-size: 10.5px; color: var(--text-muted); margin-top: 3px; }
+
+  .pay-steps { background: var(--cream); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px; }
+  .pay-steps-title { font-size: 12px; font-weight: 700; color: var(--brown-dark); margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
+  .pay-step-item { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; border-bottom: 1px solid var(--cream-dark); }
+  .pay-step-item:last-child { border-bottom: none; }
+  .pay-step-num { width: 20px; height: 20px; background: var(--brown); color: white; border-radius: 50%; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .pay-step-text { font-size: 12px; color: var(--text-secondary); line-height: 1.55; }
+  .pay-step-text strong { color: var(--brown-dark); }
+  .pay-warning { background: #FFF5F5; border: 1px solid #FFCDD2; border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; font-size: 11.5px; color: #C62828; line-height: 1.5; display: flex; gap: 7px; }
+
+  /* SUCCESS MODAL (PIN) */
+  .passcode-box { background: var(--cream-dark); border-radius: var(--radius); padding: 16px; text-align: center; margin-bottom: 14px; border: 1px dashed var(--brown-light); }
+  .passcode-label { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+  .passcode-value { font-family: 'Playfair Display', serif; font-size: 38px; font-weight: 700; color: var(--brown-dark); letter-spacing: 10px; }
+  .passcode-hint { font-size: 10.5px; color: var(--text-muted); margin-top: 6px; }
+  .checkin-steps { background: var(--cream); border-radius: var(--radius-sm); padding: 12px; margin-bottom: 14px; }
+  .step-item { display: flex; gap: 10px; align-items: flex-start; padding: 5px 0; }
+  .step-num { width: 20px; height: 20px; background: var(--brown); color: white; border-radius: 50%; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-text { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
+
+  /* INFO PAGE */
+  .info-card { background: var(--white); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); margin-bottom: 12px; }
+  .info-card h4 { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--brown-dark); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .info-list li { font-size: 12.5px; color: var(--text-secondary); line-height: 1.7; list-style: none; padding-left: 16px; position: relative; }
+  .info-list li::before { content: '–'; position: absolute; left: 0; color: var(--brown-light); }
+  .amenity-info-group { margin-bottom: 10px; }
+  .amenity-info-group:last-child { margin-bottom: 0; }
+  .amenity-info-label { font-size: 11.5px; font-weight: 700; color: var(--brown); margin-bottom: 4px; }
+  .amenity-info-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .amenity-info-tag { background: var(--cream); border-radius: 6px; padding: 3px 9px; font-size: 11.5px; color: var(--brown-dark); border: 1px solid var(--warm-gray); }
+  .amenity-info-tag.free { background: #FFF8E1; border-color: #FFD54F; color: #7B5E00; }
+  .contact-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--cream-dark); }
+  .contact-row:last-child { border-bottom: none; }
+  .contact-icon { width: 34px; height: 34px; border-radius: 50%; background: var(--cream); display: flex; align-items: center; justify-content: center; font-size: 16px; border: 1px solid var(--warm-gray); }
+  .contact-info .label { font-size: 10px; color: var(--text-muted); }
+  .contact-info .val { font-size: 13.5px; font-weight: 600; color: var(--brown-dark); }
+  .step-card { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--cream-dark); }
+  .step-card:last-child { border-bottom: none; }
+  .step-badge { width: 28px; height: 28px; background: linear-gradient(135deg,var(--brown),var(--brown-dark)); color: white; border-radius: 50%; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .step-card-text { font-size: 12.5px; color: var(--text-secondary); line-height: 1.6; padding-top: 4px; }
+
+  /* MISC */
+  .notice-bar { background: linear-gradient(90deg,#FFF3E0,#FFF8F0); border: 1px solid #FFCC80; border-radius: var(--radius-sm); padding: 10px 12px; margin-bottom: 14px; display: flex; gap: 8px; align-items: flex-start; }
+  .notice-bar .ni { font-size: 14px; flex-shrink: 0; }
+  .notice-bar p { font-size: 11.5px; color: #6D4C41; line-height: 1.5; }
+  .floating-help { position: fixed; bottom: 20px; right: 16px; width: 46px; height: 46px; background: var(--brown); border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(90,50,20,.35); cursor: pointer; z-index: 50; font-size: 20px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo-svg">
+    <svg width="28" height="28" viewBox="0 0 60 60" fill="none">
+      <path d="M30 8L52 26V52H8V26L30 8Z" fill="#C9A96E" opacity="0.3"/>
+      <path d="M30 8L52 26V52H8V26L30 8Z" stroke="#8B6340" stroke-width="2.5" fill="none"/>
+      <rect x="22" y="36" width="16" height="16" rx="2" fill="#8B6340"/>
+      <circle cx="37" cy="22" r="5" fill="none" stroke="#8B6340" stroke-width="2"/>
+    </svg>
+  </div>
+  <div class="header-text"><h1>Chatip Resort</h1><p>ชาทิพย์ รีสอร์ท • Self Check-in</p></div>
+  <div class="header-right">
+    <div class="profile-chip" id="profileChip">
+      <div class="profile-chip-placeholder" id="profileAvatar">👤</div>
+      <span class="pname" id="profileName">โหลด...</span>
+    </div>
+  </div>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="switchTab('rooms')">🏡 ห้องพัก</button>
+  <button class="nav-tab" onclick="switchTab('booking')">📅 จองห้อง</button>
+  <button class="nav-tab" onclick="switchTab('info')">ℹ️ ข้อมูล</button>
+</div>
+
+<!-- PAGE: ROOMS -->
+<div class="page active" id="page-rooms">
+  <div class="hero">
+    <div class="hero-bg">
+      <div class="hero-content">
+        <h2>🌙 Chatip Resort</h2>
+        <p>ห้องพักสไตล์โฮมมี่ บรรยากาศอบอุ่น</p>
+        <div class="hero-badge">✨ Self Check-in สะดวก 24 ชม.</div>
+      </div>
+    </div>
+  </div>
+  <div class="notice-bar">
+    <span class="ni">⏰</span>
+    <p>Check-in <strong>14:00 น.</strong> &nbsp;|&nbsp; Check-out <strong>11:00 น.</strong><br>ราคา <strong>690 บาท/คืน</strong> (สูงสุด 2 ท่าน) + มัดจำกุญแจ 500 บาท</p>
+  </div>
+  <div class="section-label">ห้องพักทั้งหมด 5 ห้อง</div>
+  <div class="rooms-grid" id="roomsGrid"></div>
+</div>
+
+<!-- PAGE: BOOKING -->
+<div class="page" id="page-booking">
+  <div class="booking-sheet">
+    <h3>🗓️ จองห้องพัก</h3>
+
+    <div class="form-group">
+      <label class="form-label">ชื่อผู้เข้าพัก</label>
+      <input type="text" class="form-input" id="guestName" placeholder="ชื่อ - นามสกุล">
+    </div>
+    <div class="form-group">
+      <label class="form-label">เบอร์โทรศัพท์</label>
+      <input type="tel" class="form-input" id="guestPhone" placeholder="08X-XXX-XXXX">
+    </div>
+
+    <!-- DATE PICKER (custom calendar) -->
+    <div class="form-group">
+      <label class="form-label">วันเข้าพัก – วันออก</label>
+      <div class="date-display">
+        <div class="date-box" id="checkinBox" onclick="openCal('checkin')">
+          <div class="db-label">เช็คอิน (14:00)</div>
+          <div class="db-val" id="checkinDisplay">เลือกวัน</div>
+        </div>
+        <div class="nights-badge" id="nightsBadge">1 คืน</div>
+        <div class="date-box" id="checkoutBox" onclick="openCal('checkout')">
+          <div class="db-label">เช็คเอาท์ (11:00)</div>
+          <div class="db-val" id="checkoutDisplay">เลือกวัน</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROOM SELECT -->
+    <div class="form-group">
+      <label class="form-label">เลือกห้องพัก</label>
+      <div class="room-select-grid" id="roomSelectGrid"></div>
+    </div>
+
+    <!-- EXTRA GUEST (ห้อง 4) -->
+    <div class="extra-guest-box hidden" id="extraGuestBox">
+      <div class="eg-text">🛏️ <strong>เสริมผู้เข้าพักเพิ่ม 1 ท่าน</strong><br><span style="font-size:11px">เพิ่ม ฿300/คืน (รวมสูงสุด 3 ท่าน)</span></div>
+      <label class="toggle-switch"><input type="checkbox" id="extraGuestToggle" onchange="updatePriceSummary()"><span class="toggle-slider"></span></label>
+    </div>
+
+    <!-- PRICE SUMMARY -->
+    <div class="price-summary" id="priceSummary">
+      <div class="price-row"><span>ห้องพัก</span><span id="sumRoom">–</span></div>
+      <div class="price-row"><span>จำนวนคืน</span><span id="sumNights">–</span></div>
+      <div class="price-row" id="extraRow" style="display:none"><span>ผู้เข้าพักเพิ่ม</span><span id="sumExtra">–</span></div>
+      <div class="price-row deposit"><span>💰 มัดจำกุญแจ (คืนเมื่อเช็คเอาท์)</span><span>฿500</span></div>
+      <div class="price-row total"><span>รวมทั้งหมด</span><span id="sumTotal">–</span></div>
+    </div>
+
+    <!-- DEPOSIT NOTE -->
+    <div class="deposit-note">
+      <span class="dn-icon">⚠️</span>
+      <p><strong>หมายเหตุ:</strong> ยอดโอนรวมค่าประกันกุญแจ <strong>500 บาท</strong> ซึ่งจะคืนให้เมื่อเช็คเอาท์และส่งกุญแจครบ</p>
+    </div>
+
+    <button class="submit-btn" onclick="submitBooking()">✨ ยืนยันการจอง</button>
+  </div>
+</div>
+
+<!-- PAGE: INFO -->
+<div class="page" id="page-info">
+  <div class="info-card">
+    <h4>🔑 ขั้นตอน Self Check-in</h4>
+    <div class="step-card"><div class="step-badge">1</div><div class="step-card-text">จองห้องพักและชำระเงินล่วงหน้าผ่านแอป</div></div>
+    <div class="step-card"><div class="step-badge">2</div><div class="step-card-text">รับ <strong>รหัส PIN 4 หลัก</strong> ทาง LINE หลังการชำระเงิน</div></div>
+    <div class="step-card"><div class="step-badge">3</div><div class="step-card-text">เดินทางมาถึงรีสอร์ท กด PIN บน <strong>กล่องกุญแจหน้าห้อง</strong></div></div>
+    <div class="step-card"><div class="step-badge">4</div><div class="step-card-text">เข้าห้องพักได้ทันที ไม่ต้องรอรีเซปชั่น 🎉</div></div>
+    <div class="step-card"><div class="step-badge">5</div><div class="step-card-text">เช็คเอาท์ วางกุญแจในห้อง แล้วออกไปได้เลย</div></div>
+  </div>
+  <div class="info-card">
+    <h4>⏰ เวลาเช็คอิน – เช็คเอาท์</h4>
+    <ul class="info-list">
+      <li>เช็คอิน: 14:00 น. เป็นต้นไป</li>
+      <li>เช็คเอาท์: ก่อน 11:00 น.</li>
+      <li>Early check-in / Late check-out แจ้งล่วงหน้าได้</li>
+    </ul>
+  </div>
+  <div class="info-card">
+    <h4>✨ สิ่งอำนวยความสะดวก</h4>
+    <div class="amenity-info-group"><div class="amenity-info-label">🛋️ ภายในห้อง</div><div class="amenity-info-tags"><span class="amenity-info-tag">แอร์</span><span class="amenity-info-tag">TV</span><span class="amenity-info-tag">โซฟา</span><span class="amenity-info-tag free">Free Wi-Fi ✓</span></div></div>
+    <div class="amenity-info-group"><div class="amenity-info-label">🧺 ห้องน้ำ</div><div class="amenity-info-tags"><span class="amenity-info-tag">เครื่องทำน้ำอุ่น</span><span class="amenity-info-tag">ผ้าเช็ดตัว</span><span class="amenity-info-tag">อุปกรณ์อาบน้ำ</span></div></div>
+    <div class="amenity-info-group"><div class="amenity-info-label">🍿 ของกิน (ฟรี!)</div><div class="amenity-info-tags"><span class="amenity-info-tag free">ตู้เย็น ✓</span><span class="amenity-info-tag free">กระติกน้ำร้อน ✓</span><span class="amenity-info-tag free">กาแฟ/ขนม ✓</span><span class="amenity-info-tag free">มินิบาร์ ✓</span></div></div>
+    <div class="amenity-info-group"><div class="amenity-info-label">🚘 ภายนอก</div><div class="amenity-info-tags"><span class="amenity-info-tag free">ที่จอดรถฟรี ✓</span></div></div>
+  </div>
+  <div class="info-card">
+    <h4>💰 ราคา</h4>
+    <ul class="info-list">
+      <li>ทุกห้อง: <strong>690 บาท/คืน</strong> (สูงสุด 2 ท่าน)</li>
+      <li>ห้อง 4: เสริมได้ 1 ท่าน เพิ่ม <strong>300 บาท/คืน</strong></li>
+      <li>มัดจำกุญแจ: <strong>500 บาท</strong> (คืนเมื่อเช็คเอาท์)</li>
+    </ul>
+  </div>
+  <div class="info-card">
+    <h4>📞 ติดต่อ</h4>
+    <div class="contact-row"><div class="contact-icon">📱</div><div class="contact-info"><div class="label">โทรศัพท์ 1</div><div class="val">094-542-4495</div></div></div>
+    <div class="contact-row"><div class="contact-icon">📱</div><div class="contact-info"><div class="label">โทรศัพท์ 2</div><div class="val">099-451-9851</div></div></div>
+    <div class="contact-row"><div class="contact-icon">💬</div><div class="contact-info"><div class="label">LINE</div><div class="val">Chatip Resort</div></div></div>
+  </div>
+</div>
+
+<!-- CALENDAR POPUP -->
+<div class="cal-overlay hidden" id="calOverlay">
+  <div class="cal-sheet">
+    <div class="cal-header">
+      <button class="cal-nav-btn" onclick="calPrevMonth()">‹</button>
+      <div class="cal-title" id="calTitle"></div>
+      <button class="cal-nav-btn" onclick="calNextMonth()">›</button>
+      <button class="cal-close" onclick="closeCal()">✕</button>
+    </div>
+    <div class="cal-dow">
+      <span>อา</span><span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span>
+    </div>
+    <div class="cal-days" id="calDays"></div>
+    <div class="cal-hint" id="calHint"></div>
+  </div>
+</div>
+
+<!-- PAYMENT MODAL -->
+<div class="modal-overlay hidden" id="paymentModal">
+  <div class="modal-sheet">
+    <div class="modal-icon">🏦</div>
+    <h3>ชำระเงินค่าห้องพัก</h3>
+    <p>โอนเงินมายังบัญชีด้านล่าง จากนั้นส่งหลักฐานให้แอดมิน</p>
+
+    <div class="bank-card">
+      <div class="bank-name">ธนาคารทหารไทยธนชาต</div>
+      <div class="bank-logo-row">
+        <div class="bank-logo-text">ttb</div>
+        <div style="font-size:22px">🏦</div>
+      </div>
+      <div class="bank-account" id="modalAccountNum">924-2-50425-7</div>
+      <div class="bank-account-name">สรินทิพย์ ริงคณานนท์</div>
+      <button class="copy-acct-btn" onclick="copyAccount()">คัดลอกเลขบัญชี</button>
+    </div>
+
+    <div class="pay-amount-box">
+      <div class="pay-amount-label">ยอดโอนรวมมัดจำกุญแจ</div>
+      <div class="pay-amount-val" id="modalPayTotal">–</div>
+      <div class="pay-amount-sub" id="modalPayBreakdown">–</div>
+    </div>
+
+    <div class="pay-steps">
+      <div class="pay-steps-title">📋 ขั้นตอนยืนยันการจอง</div>
+      <div class="pay-step-item">
+        <div class="pay-step-num">1</div>
+        <div class="pay-step-text">โอนเงินตามยอดข้างต้นมายังบัญชี <strong>ttb</strong> ที่แสดง</div>
+      </div>
+      <div class="pay-step-item">
+        <div class="pay-step-num">2</div>
+        <div class="pay-step-text">ถ่ายรูป <strong>สลิปการโอนเงิน</strong> ให้ชัดเจน</div>
+      </div>
+      <div class="pay-step-item">
+        <div class="pay-step-num">3</div>
+        <div class="pay-step-text">ส่ง <strong>สลิป + รูปบัตรประชาชน</strong> ให้แอดมินทาง LINE: <strong>Chatip Resort</strong></div>
+      </div>
+      <div class="pay-step-item">
+        <div class="pay-step-num">4</div>
+        <div class="pay-step-text">รอรับ <strong>รหัส PIN 4 หลัก</strong> จากแอดมินทาง LINE ก่อนวันเข้าพัก</div>
+      </div>
+    </div>
+
+    <div class="pay-warning">
+      <span>⚠️</span>
+      <span>กรุณาส่งสลิปและบัตรประชาชนให้แอดมินภายใน <strong>2 ชั่วโมง</strong> หลังจอง มิเช่นนั้นการจองอาจถูกยกเลิก</span>
+    </div>
+
+    <button class="modal-btn" onclick="confirmPayment()">✅ ส่งหลักฐานแล้ว / รับทราบ</button>
+    <button class="modal-btn outline" onclick="closePaymentModal()">ปิด</button>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL (PIN) -->
+<div class="modal-overlay hidden" id="successModal">
+  <div class="modal-sheet">
+    <div class="modal-icon">🎉</div>
+    <h3>จองสำเร็จแล้ว!</h3>
+    <p>ระบบได้บันทึกการจองของคุณแล้ว<br>รอรับ PIN จากแอดมินทาง LINE</p>
+    <div class="passcode-box">
+      <div class="passcode-label">🔑 รหัส Self Check-in (PIN 4 หลัก)</div>
+      <div class="passcode-value" id="passcodeDisplay">–</div>
+      <div class="passcode-hint">รหัสจะส่งผ่าน LINE หลังแอดมินยืนยันการโอน</div>
+    </div>
+    <div class="checkin-steps">
+      <div class="step-item"><div class="step-num">1</div><div class="step-text">เดินทางมาถึงรีสอร์ท เข้าที่จอดรถส่วนตัว</div></div>
+      <div class="step-item"><div class="step-num">2</div><div class="step-text">เดินไปยังห้องพักที่จอง หากล่องกุญแจที่ประตู</div></div>
+      <div class="step-item"><div class="step-num">3</div><div class="step-text">กดรหัส <strong id="modalPassInline">–</strong> แล้วกด ✓ นำกุญแจออกมา</div></div>
+      <div class="step-item"><div class="step-num">4</div><div class="step-text">เปิดประตูเข้าห้องพัก พักผ่อนได้เลย ✨</div></div>
+      <div class="step-item"><div class="step-num">5</div><div class="step-text">เช็คเอาท์: วางกุญแจในห้อง แล้วออกไปได้เลย</div></div>
+    </div>
+    <button class="modal-btn" onclick="closeSuccessModal()">เข้าใจแล้ว ✓</button>
+  </div>
+</div>
+
+<div class="floating-help" onclick="switchTab('info')">❓</div>
+
+<script>
+// ===== DATA =====
+const ROOMS = [
+  { id:'R1', name:'ห้องที่ 1', emoji:'🏡', price:690, extraAllowed:false, desc:'ห้องนอนเตียงคู่ อบอุ่นสไตล์บ้าน บรรยากาศเงียบสงบ' },
+  { id:'R2', name:'ห้องที่ 2', emoji:'🌿', price:690, extraAllowed:false, desc:'ห้องพักสไตล์โฮมมี่ แสงไฟอบอุ่น หน้าต่างกลมเป็นเอกลักษณ์' },
+  { id:'R3', name:'ห้องที่ 3', emoji:'🌙', price:690, extraAllowed:false, desc:'ห้องพักบรรยากาศยามค่ำ ไฟอบอุ่น นอนชมจันทร์ได้สบายๆ' },
+  { id:'R4', name:'ห้องที่ 4', emoji:'🌟', price:690, extraAllowed:true, desc:'ห้องพักกว้างขวาง เสริมผู้เข้าพักได้ 1 ท่าน (สูงสุด 3 ท่าน)' },
+  { id:'R5', name:'ห้องที่ 5', emoji:'⭐', price:690, extraAllowed:false, desc:'ห้องพักท้ายสุด เงียบสงบที่สุด บรรยากาศส่วนตัวดีเยี่ยม' },
+];
+const KEY_DEPOSIT = 500;
+
+let bookings = JSON.parse(localStorage.getItem('chatip_bookings') || '[]');
+let selectedRoom = null;
+let checkinDate = null, checkoutDate = null;
+let currentUser = { name:'ผู้เข้าพัก', avatar:null, lineId:null };
+let pendingBooking = null;
+
+// ===== LIFF =====
+function initLIFF() {
+  if (typeof liff !== 'undefined') {
+    liff.init({ liffId:'YOUR_LIFF_ID' }).then(() => {
+      if (liff.isLoggedIn()) {
+        liff.getProfile().then(p => {
+          currentUser = { name:p.displayName, avatar:p.pictureUrl, lineId:p.userId };
+          updateProfileUI();
+          document.getElementById('guestName').value = p.displayName;
+        });
+      } else { liff.login(); }
+    }).catch(() => {});
+  } else {
+    setTimeout(() => {
+      currentUser = { name:'คุณสมชาย', avatar:null, lineId:'U_demo' };
+      updateProfileUI();
+      document.getElementById('guestName').value = 'คุณสมชาย';
+    }, 800);
+  }
+}
+function updateProfileUI() {
+  document.getElementById('profileName').textContent = currentUser.name.substring(0,8);
+  document.getElementById('profileAvatar').textContent = currentUser.avatar ? '' : currentUser.name.charAt(0).toUpperCase();
+  if (currentUser.avatar) document.getElementById('profileAvatar').innerHTML = `<img src="${currentUser.avatar}" style="width:28px;height:28px;border-radius:50%">`;
+}
+
+// ===== TABS =====
+function switchTab(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+tab).classList.add('active');
+  ['rooms','booking','info'].forEach((t,i) => { if(t===tab) document.querySelectorAll('.nav-tab')[i].classList.add('active'); });
+  if (tab==='booking') renderRoomSelector();
+}
+
+// ===== CALENDAR =====
+let calMode = 'checkin'; // 'checkin' | 'checkout'
+let calYear, calMonth;
+
+function openCal(mode) {
+  calMode = mode;
+  const now = new Date();
+  if (mode==='checkin' && checkinDate) { const d=new Date(checkinDate); calYear=d.getFullYear(); calMonth=d.getMonth(); }
+  else if (mode==='checkout' && checkoutDate) { const d=new Date(checkoutDate); calYear=d.getFullYear(); calMonth=d.getMonth(); }
+  else { calYear=now.getFullYear(); calMonth=now.getMonth(); }
+  renderCal();
+  document.getElementById('calOverlay').classList.remove('hidden');
+}
+function closeCal() { document.getElementById('calOverlay').classList.add('hidden'); }
+function calPrevMonth() { calMonth--; if(calMonth<0){calMonth=11;calYear--;} renderCal(); }
+function calNextMonth() { calMonth++; if(calMonth>11){calMonth=0;calYear++;} renderCal(); }
+
+function renderCal() {
+  const months = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+  document.getElementById('calTitle').textContent = `${months[calMonth]} ${calYear + 543}`;
+  document.getElementById('calHint').textContent = calMode==='checkin' ? 'เลือกวันเช็คอิน' : 'เลือกวันเช็คเอาท์';
+
+  const today = new Date(); today.setHours(0,0,0,0);
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+
+  let html = '';
+  for (let i=0; i<firstDay; i++) html += `<div class="cal-day empty"></div>`;
+  for (let d=1; d<=daysInMonth; d++) {
+    const date = new Date(calYear, calMonth, d);
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isPast = date < today;
+    const isToday = date.getTime()===today.getTime();
+    const isCin = dateStr===checkinDate;
+    const isCout = dateStr===checkoutDate;
+    const inRange = checkinDate && checkoutDate && dateStr>checkinDate && dateStr<checkoutDate;
+    let cls = 'cal-day';
+    if (isPast) cls += ' past';
+    else if (isCin||isCout) cls += ' selected';
+    else if (inRange) cls += ' in-range';
+    else if (isToday) cls += ' today';
+    const click = isPast ? '' : `onclick="pickDate('${dateStr}')"`;
+    html += `<div class="${cls}" ${click}>${d}</div>`;
+  }
+  document.getElementById('calDays').innerHTML = html;
+}
+
+function pickDate(dateStr) {
+  if (calMode==='checkin') {
+    checkinDate = dateStr;
+    const d = new Date(dateStr);
+    document.getElementById('checkinDisplay').textContent = d.toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+    document.getElementById('checkinBox').classList.add('selected-date');
+    if (checkoutDate && checkoutDate<=dateStr) {
+      checkoutDate = null;
+      document.getElementById('checkoutDisplay').textContent = 'เลือกวัน';
+      document.getElementById('checkoutBox').classList.remove('selected-date');
+      document.getElementById('nightsBadge').textContent = '1 คืน';
+    }
+    closeCal();
+    setTimeout(()=>openCal('checkout'),200);
+  } else {
+    if (dateStr<=checkinDate) { alert('วันออกต้องหลังวันเข้าพัก'); return; }
+    checkoutDate = dateStr;
+    const d = new Date(dateStr);
+    document.getElementById('checkoutDisplay').textContent = d.toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+    document.getElementById('checkoutBox').classList.add('selected-date');
+    updateNights();
+    closeCal();
+  }
+  updatePriceSummary();
+  renderRoomSelector();
+  renderCal();
+}
+
+function updateNights() {
+  if (checkinDate&&checkoutDate) {
+    const n = Math.round((new Date(checkoutDate)-new Date(checkinDate))/86400000);
+    document.getElementById('nightsBadge').textContent = n+' คืน';
+  }
+}
+function getNights() {
+  if (!checkinDate||!checkoutDate) return 0;
+  return Math.max(1,Math.round((new Date(checkoutDate)-new Date(checkinDate))/86400000));
+}
+
+// ===== RENDER ROOMS =====
+function renderRooms() {
+  document.getElementById('roomsGrid').innerHTML = ROOMS.map(r => {
+    const booked = false; // demo: all available
+    const color = {R1:'#8B6340,#C9A96E',R2:'#6B7C52,#A8B878',R3:'#3D5A6B,#6B8FA0',R4:'#6B4423,#B8860B',R5:'#5C3D6B,#9B6EA0'}[r.id];
+    return `<div class="room-card" onclick="selectRoomFromCard('${r.id}')">
+      <div class="room-card-img" style="background:linear-gradient(135deg,${color})">
+        <div class="room-emoji">${r.emoji}</div>
+        <div class="room-badge">${booked?'ไม่ว่าง':'ว่าง'}</div>
+        <div class="avail-dot ${booked?'red':'green'}"></div>
+      </div>
+      <div class="room-card-body">
+        <div class="room-name">${r.name}</div>
+        <div class="room-desc">${r.desc}</div>
+        <div class="amenity-groups">
+          <div class="amenity-group"><span class="amenity-group-label">🛋️</span><span class="amenity-tag">แอร์</span><span class="amenity-tag">TV</span><span class="amenity-tag">โซฟา</span><span class="amenity-tag free">Wi-Fi ฟรี</span></div>
+          <div class="amenity-group"><span class="amenity-group-label">🍿</span><span class="amenity-tag free">ตู้เย็น</span><span class="amenity-tag free">กาแฟ/ขนม</span><span class="amenity-tag free">มินิบาร์</span></div>
+          ${r.extraAllowed?'<div class="amenity-group"><span class="amenity-tag" style="background:#FFF8E1;border-color:#FFD54F;color:#7B5E00">🛏️ เสริมได้ +1 ท่าน +฿300</span></div>':''}
+        </div>
+        <div class="room-footer">
+          <div class="room-price">฿690 <span>/ คืน • 2 ท่าน</span></div>
+          <button class="book-btn" ${booked?'disabled':''} onclick="event.stopPropagation();selectRoomFromCard('${r.id}')">${booked?'ไม่ว่าง':'จองเลย'}</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selectRoomFromCard(id) { selectedRoom=id; switchTab('booking'); renderRoomSelector(); }
+
+// ===== ROOM SELECTOR =====
+function renderRoomSelector() {
+  document.getElementById('roomSelectGrid').innerHTML = ROOMS.map(r => {
+    const booked = isRoomBooked(r.id, checkinDate, checkoutDate);
+    const sel = selectedRoom===r.id;
+    return `<div class="room-select-btn ${sel?'selected':''} ${booked?'unavail':''}" onclick="selectRoom('${r.id}')">
+      <div class="rs-dot" style="background:${booked?'#E53935':'#4CAF50'}"></div>
+      <div class="rs-name">${r.emoji} ${r.name}</div>
+      <div class="rs-price">฿690/คืน</div>
+    </div>`;
+  }).join('');
+  const room = ROOMS.find(r=>r.id===selectedRoom);
+  const extraBox = document.getElementById('extraGuestBox');
+  if (room&&room.extraAllowed) extraBox.classList.remove('hidden');
+  else { extraBox.classList.add('hidden'); document.getElementById('extraGuestToggle').checked=false; }
+  updatePriceSummary();
+}
+
+function selectRoom(id) {
+  if (isRoomBooked(id,checkinDate,checkoutDate)) return;
+  selectedRoom=id; renderRoomSelector();
+}
+
+function isRoomBooked(roomId, cin, cout) {
+  return bookings.some(b => b.room===roomId && b.status!=='cancelled' && cin && cout && !(cout<=b.checkin||cin>=b.checkout));
+}
+
+// ===== PRICE =====
+function updatePriceSummary() {
+  const room = ROOMS.find(r=>r.id===selectedRoom);
+  const nights = getNights();
+  const extraOn = document.getElementById('extraGuestToggle').checked;
+  const extraRow = document.getElementById('extraRow');
+  if (room&&nights>0) {
+    const base = 690*nights;
+    const extra = extraOn?300*nights:0;
+    const total = base+extra+KEY_DEPOSIT;
+    document.getElementById('sumRoom').textContent = room.name;
+    document.getElementById('sumNights').textContent = nights+' คืน × ฿690 = ฿'+base.toLocaleString();
+    extraRow.style.display = extraOn?'flex':'none';
+    if (extraOn) document.getElementById('sumExtra').textContent = `+฿${extra.toLocaleString()}`;
+    document.getElementById('sumTotal').textContent = `฿${total.toLocaleString()}`;
+  } else {
+    document.getElementById('sumRoom').textContent='–';
+    document.getElementById('sumNights').textContent='–';
+    extraRow.style.display='none';
+    document.getElementById('sumTotal').textContent='–';
+  }
+}
+
+// ===== SUBMIT =====
+function submitBooking() {
+  const name = document.getElementById('guestName').value.trim();
+  const phone = document.getElementById('guestPhone').value.trim();
+  if (!name) { alert('กรุณากรอกชื่อผู้เข้าพัก'); return; }
+  if (!phone) { alert('กรุณากรอกเบอร์โทรศัพท์'); return; }
+  if (!selectedRoom) { alert('กรุณาเลือกห้องพัก'); return; }
+  if (!checkinDate||!checkoutDate) { alert('กรุณาเลือกวันเช็คอินและเช็คเอาท์'); return; }
+  if (isRoomBooked(selectedRoom,checkinDate,checkoutDate)) { alert('ห้องนี้ไม่ว่างในช่วงวันที่เลือก'); return; }
+
+  const room = ROOMS.find(r=>r.id===selectedRoom);
+  const nights = getNights();
+  const extraOn = document.getElementById('extraGuestToggle').checked;
+  const extra = extraOn?300*nights:0;
+  const roomTotal = 690*nights+extra;
+  const grandTotal = roomTotal+KEY_DEPOSIT;
+  const passcode = String(Math.floor(1000+Math.random()*9000));
+  const bookingId = 'BK'+Date.now().toString().slice(-6);
+  const cinTH = new Date(checkinDate).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
+  const coutTH = new Date(checkoutDate).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'});
+
+  pendingBooking = {
+    id:bookingId, room:selectedRoom, roomName:room.name, emoji:room.emoji,
+    guest:name, phone, checkin:checkinDate, checkout:checkoutDate,
+    checkinDisplay:cinTH, checkoutDisplay:coutTH,
+    nights, roomTotal, grandTotal, passcode, status:'upcoming',
+    extraGuest:extraOn, bookedAt:new Date().toISOString()
+  };
+
+  // Show payment modal first
+  document.getElementById('modalPayTotal').textContent = `฿${grandTotal.toLocaleString()}`;
+  document.getElementById('modalPayBreakdown').textContent = `ค่าห้อง ฿${roomTotal.toLocaleString()} + มัดจำกุญแจ ฿500`;
+  document.getElementById('paymentModal').classList.remove('hidden');
+}
+
+function copyAccount() {
+  navigator.clipboard?.writeText('9242504257').then(()=>alert('คัดลอกเลขบัญชี 924-2-50425-7 แล้ว'));
+}
+
+function closePaymentModal() {
+  document.getElementById('paymentModal').classList.add('hidden');
+}
+
+function confirmPayment() {
+  if (!pendingBooking) return;
+  bookings.unshift(pendingBooking);
+  localStorage.setItem('chatip_bookings', JSON.stringify(bookings));
+
+  document.getElementById('paymentModal').classList.add('hidden');
+  document.getElementById('passcodeDisplay').textContent = pendingBooking.passcode;
+  document.getElementById('modalPassInline').textContent = pendingBooking.passcode;
+  document.getElementById('successModal').classList.remove('hidden');
+
+  sendLineMessage(pendingBooking);
+}
+
+function sendLineMessage(b) {
+  const extraTxt = b.extraGuest?`\n➕ ผู้เข้าพักเพิ่ม: +฿${300*b.nights}`:'';
+  const msg = `🏡 Chatip Resort - ยืนยันการจอง\n━━━━━━━━━━━━━━\n📋 หมายเลขจอง: ${b.id}\n🛏️ ห้อง: ${b.emoji} ${b.roomName}\n👤 ชื่อ: ${b.guest} | 📱 ${b.phone}\n📅 เช็คอิน: ${b.checkinDisplay} (14:00 น.)\n📅 เช็คเอาท์: ${b.checkoutDisplay} (11:00 น.)\n🌙 จำนวน: ${b.nights} คืน${extraTxt}\n💰 ค่าห้อง: ฿${b.roomTotal.toLocaleString()}\n🔑 มัดจำกุญแจ: ฿500\n💳 รวมทั้งหมด: ฿${b.grandTotal.toLocaleString()}\n\n🏦 โอนมายัง ttb 924-2-50425-7\nสรินทิพย์ ริงคณานนท์\n\n📎 กรุณาส่งสลิป + บัตรประชาชนทาง LINE\n\n⏳ PIN จะแจ้งทาง LINE หลังยืนยันการโอน`;
+  if (typeof liff!=='undefined'&&liff.isInClient()) liff.sendMessages([{type:'text',text:msg}]).catch(()=>{});
+  else console.log('LINE msg (demo):\n',msg);
+}
+
+function closeSuccessModal() {
+  document.getElementById('successModal').classList.add('hidden');
+  selectedRoom=null; checkinDate=null; checkoutDate=null; pendingBooking=null;
+  document.getElementById('checkinDisplay').textContent='เลือกวัน';
+  document.getElementById('checkoutDisplay').textContent='เลือกวัน';
+  document.getElementById('checkinBox').classList.remove('selected-date');
+  document.getElementById('checkoutBox').classList.remove('selected-date');
+  document.getElementById('nightsBadge').textContent='1 คืน';
+  document.getElementById('guestPhone').value='';
+  document.getElementById('extraGuestToggle').checked=false;
+  renderRoomSelector(); renderRooms(); switchTab('rooms');
+}
+
+// ===== INIT =====
+renderRooms();
+renderRoomSelector();
+initLIFF();
+</script>
+</body>
+</html>
